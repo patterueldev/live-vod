@@ -199,65 +199,73 @@ if (next.hasError) {
 
 ## Complete Flow Diagram
 
-```
-SplashScreen builds
-        ↓
-initState() starts animation
-        ↓
-build() sets up listener on authInitializedProvider
-        ↓
-authInitializedProvider (FutureProvider)
-        ↓
-   calls auth.initialize()
-        ↓
-   calls authService.isAuthenticated()
-        ↓
-   checks SharedPreferences for stored username
-        ↓
-   Wait 1-3 seconds (simulated)
-        ↓
-authInitializedProvider: AsyncLoading → AsyncValue
-        ↓
-Listener detects transition
-        ↓
-Read authNotifierProvider (true/false)
-        ↓
-Determine target route (/dashboard or /login)
-        ↓
-Schedule navigation via addPostFrameCallback
-        ↓
-context.go(targetRoute)
-        ↓
-GoRouter processes navigation
-        ↓
-SplashScreen disposed, new screen shown
+```mermaid
+stateDiagram-v2
+    [*] --> SplashBuild: Widget builds
+    SplashBuild --> InitState: initState() called
+    InitState --> StartAnimation: Start 800ms fade animation
+    StartAnimation --> BuildMethod: build() method
+    BuildMethod --> SetupListener: Setup listener on<br/>authInitializedProvider
+    SetupListener --> ProviderCalling: FutureProvider calls<br/>auth.initialize()
+    
+    ProviderCalling --> CheckAuth: Call authService<br/>.isAuthenticated()
+    CheckAuth --> QueryPrefs: Check SharedPreferences<br/>for username
+    QueryPrefs --> SimDelay: Wait 1-3 seconds<br/>(simulated)
+    SimDelay --> TransitionState: State transitions<br/>AsyncLoading → AsyncValue
+    
+    TransitionState --> DetectTransition: Listener detects<br/>loading→data transition
+    DetectTransition --> ReadAuth: Read authNotifierProvider<br/>(true or false)
+    ReadAuth --> DetermineRoute: Determine target route<br/>(/dashboard or /login)
+    DetermineRoute --> ScheduleNav: Schedule navigation via<br/>addPostFrameCallback()
+    ScheduleNav --> Navigate: context.go(targetRoute)
+    Navigate --> RouterProcess: GoRouter processes<br/>navigation request
+    RouterProcess --> Dispose: SplashScreen disposed
+    Dispose --> ShowScreen: New screen shown
+    ShowScreen --> [*]
 ```
 
 ## Timing
 
+Visualize the complete user experience timeline from app launch to navigation:
+
 ### User Experience Timeline
 
+```mermaid
+timeline
+    title Splash Screen Timeline
+    section App Startup
+        0ms: App launches
+        0-800ms: Splash screen shows
+        0-800ms: Text fades in
+    section Auth Check
+        800ms: Ready for auth check
+        1000ms: Auth check starts (1-3s simulated delay)
+        2000-3000ms: Auth service processing
+    section Navigation
+        3000ms: Auth check completes
+        3010ms: Navigation triggered
+        3020ms: New screen (dashboard or login) appears
+    
+    Total Duration: ~3.5 seconds from launch to final screen
 ```
-T=0ms     App launches
-T=0-800ms Splash screen shows, text fades in
-T=1000ms  Auth check starts (simulated 1-3 second delay)
-T=3000ms  Auth check completes
-T=3010ms  Navigation triggered
-T=3020ms  New screen appears
-```
-
-**Total duration:** ~3.5 seconds from app start to dashboard/login
 
 ### Animation Timing
 
-```
-T=0ms   animationController.forward() called
-T=800ms Animation complete (_fadeAnimation = 1.0)
-        Text fully opaque and visible
-        Still waiting for auth check...
-
-T=3000ms Auth check completes
-         Navigation happens (animation already complete)
+```mermaid
+timeline
+    title Animation vs Auth Check Timeline
+    section Animation Phase
+        0ms: animationController.forward() called
+        0-800ms: Text opacity: 0.0 → 1.0
+        800ms: Animation complete (fully opaque)
+    section Waiting Phase
+        800-3000ms: Waiting for auth check
+        Text remains visible
+        Loading spinner continues
+    section Auth Phase
+        3000ms: Auth check completes
+        3000ms: Navigation happens
+        Animation already done
 ```
 
 The animation completes before the auth check, so the user sees the fully visible "THE Free TV" title while the loading spinner continues.

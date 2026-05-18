@@ -8,48 +8,25 @@ The app uses a **Riverpod-based state management** system with **GoRouter** for 
 
 ## Architecture Diagram
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      MainApp (ConsumerWidget)               │
-│  - Creates router once                                      │
-│  - Watches authNotifierProvider                            │
-│  - Notifies AuthRefreshNotifier on auth changes            │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ├──────────────────────┐
-                              │                      │
-                    ┌─────────▼──────────┐  ┌───────▼──────────┐
-                    │   GoRouter         │  │ AuthRefreshNotif │
-                    │ - redirect()       │  │   - notifies on  │
-                    │ - reads auth state │  │   auth changes   │
-                    └─────────┬──────────┘  └──────────────────┘
-                              │
-              ┌───────────────┼───────────────┐
-              │               │               │
-         ┌────▼────┐  ┌──────▼──────┐  ┌────▼────┐
-         │ Splash  │  │  Login      │  │Dashboard│
-         │ Screen  │  │  Screen     │  │ Screen  │
-         └────┬────┘  └──────┬──────┘  └────┬────┘
-              │              │              │
-              │ authInit     │ login()      │ logout()
-              │ completed    │ register()   │
-              │              │              │
-              └──────────────┼──────────────┘
-                             │
-                    ┌────────▼────────┐
-                    │  AuthNotifier   │
-                    │ - state: bool   │
-                    │ - initialize()  │
-                    │ - login()       │
-                    │ - register()    │
-                    │ - logout()      │
-                    └────────┬────────┘
-                             │
-                    ┌────────▼─────────┐
-                    │  MockAuthService │
-                    │ - SharedPrefs    │
-                    │ - persistence    │
-                    └──────────────────┘
+```mermaid
+graph TD
+    MainApp["MainApp<br/>(ConsumerWidget)<br/>- Creates router once<br/>- Watches authNotifierProvider<br/>- Notifies AuthRefreshNotifier"]
+    
+    MainApp -->|triggers refresh| GoRouter["GoRouter<br/>- redirect()<br/>- reads auth state"]
+    MainApp -->|triggers| AuthRefresh["AuthRefreshNotifier<br/>- notifies on auth changes"]
+    
+    GoRouter -->|navigates to| Splash["SplashScreen<br/>Checks auth status"]
+    GoRouter -->|navigates to| Login["LoginScreen<br/>User authentication"]
+    GoRouter -->|navigates to| Dashboard["DashboardScreen<br/>Authenticated user area"]
+    
+    Splash -->|calls| AuthNotifier["AuthNotifier<br/>state: bool<br/>- initialize()<br/>- login()<br/>- register()<br/>- logout()"]
+    Login -->|calls| AuthNotifier
+    Dashboard -->|calls| AuthNotifier
+    
+    AuthNotifier -->|uses| AuthService["MockAuthService<br/>- SharedPreferences<br/>- persistence<br/>- 1-3s delays"]
+    
+    AuthRefresh -->|watches| AuthNotifier
+    AuthService -->|updates| AuthNotifier
 ```
 
 ## Components
@@ -151,67 +128,108 @@ class AuthRefreshNotifier extends ChangeNotifier {
 
 ### App Startup
 
-```
-1. main() runs, creates ProviderScope
-2. MainApp ConsumerWidget builds
-3. GoRouter created once (reused forever)
-4. MaterialApp.router displays initial route '/'
-5. SplashScreen shown
+```mermaid
+sequenceDiagram
+    participant main
+    participant ProviderScope
+    participant MainApp
+    participant GoRouter
+    participant SplashScreen
+    
+    main->>ProviderScope: creates
+    ProviderScope->>MainApp: builds
+    MainApp->>GoRouter: creates (once)
+    GoRouter->>SplashScreen: navigates to /
+    SplashScreen->>SplashScreen: shows loading & animation
 ```
 
 ### Initial Auth Check (Splash Screen)
 
-```
-1. SplashScreen builds
-2. ref.listen(authInitializedProvider) watches for auth check completion
-3. authInitializedProvider FutureProvider reads from provider and calls:
-   - authNotifierProvider.notifier.initialize()
-   - Which calls authService.isAuthenticated()
-   - Which checks SharedPreferences for stored username
-4. Wait 1-3 seconds (simulated delay)
-5. authInitializedProvider transitions from AsyncLoading → AsyncValue
-6. ref.listen listener detects state change
-7. SplashScreen reads authNotifierProvider (true/false)
-8. context.go('/dashboard') or context.go('/login')
-9. GoRouter navigates without redirect loop
+```mermaid
+sequenceDiagram
+    participant Splash as SplashScreen
+    participant Listen as ref.listen()
+    participant Provider as authInitializedProvider
+    participant Notifier as AuthNotifier
+    participant Service as AuthService
+    participant Prefs as SharedPreferences
+    
+    Splash->>Listen: setup listener in build()
+    Listen->>Provider: watch for completion
+    Provider->>Notifier: call initialize()
+    Notifier->>Service: call isAuthenticated()
+    Service->>Prefs: check stored username
+    Prefs-->>Service: return username or null
+    Service-->>Notifier: return bool
+    Note over Notifier: Wait 1-3 seconds
+    Notifier-->>Provider: state updated
+    Provider->>Listen: state transition detected (loading→data)
+    Listen->>Splash: read authNotifierProvider
+    alt authenticated
+        Splash->>Splash: context.go('/dashboard')
+    else not authenticated
+        Splash->>Splash: context.go('/login')
+    end
 ```
 
 **Key Detail:** SplashScreen uses **state transition detection** - only navigates when transitioning from `loading → data`, preventing multiple navigation attempts.
 
 ### User Login
 
-```
-1. User enters credentials on LoginScreen
-2. User taps "Login" button
-3. LoginScreen calls authNotifierProvider.notifier.login(username, password)
-4. AuthNotifier calls authService.login()
-   - Validates credentials
-   - Saves to SharedPreferences
-   - Returns true/false
-5. AuthNotifier updates state to true
-6. StateNotifier notifies listeners
-7. MainApp's ref.listen catches state change
-8. MainApp calls authRefreshNotifier.onAuthStateChanged()
-9. AuthRefreshNotifier.notifyListeners() called
-10. GoRouter detects refreshListenable changed
-11. GoRouter re-evaluates redirect()
-12. redirect() reads authNotifierProvider = true
-13. Current location is '/login', user is authenticated
-14. redirect() returns '/dashboard'
-15. GoRouter navigates to /dashboard
+```mermaid
+sequenceDiagram
+    participant User
+    participant LoginScreen
+    participant Notifier as AuthNotifier
+    participant Service as AuthService
+    participant MainApp
+    participant Router as GoRouter
+    
+    User->>LoginScreen: enters credentials & taps Login
+    LoginScreen->>Notifier: call login(username, password)
+    Notifier->>Service: call login()
+    Service->>Service: validate credentials
+    Service->>Service: save to SharedPreferences
+    Service-->>Notifier: return true
+    Notifier->>Notifier: update state to true
+    Notifier-->>MainApp: notify listeners (state changed)
+    MainApp->>MainApp: ref.listen catches change
+    MainApp->>Router: authRefreshNotifier.onAuthStateChanged()
+    Router->>Router: re-evaluate redirect()
+    Router->>Router: read authNotifierProvider = true
+    Router->>Router: current location = /login
+    Router->>Router: return /dashboard
+    Router->>LoginScreen: navigate to /dashboard
 ```
 
 ### User Logout
 
-```
-1. User taps logout in Dashboard
-2. Confirmation dialog shown
-3. On confirm, calls authNotifierProvider.notifier.logout()
-4. AuthNotifier calls authService.logout()
-   - Clears SharedPreferences
-   - 1 second delay
-5. AuthNotifier updates state to false
-6. (Same flow as login steps 6-15, but redirects to '/login')
+```mermaid
+sequenceDiagram
+    participant User
+    participant Dashboard
+    participant Dialog as Confirmation Dialog
+    participant Notifier as AuthNotifier
+    participant Service as AuthService
+    participant MainApp
+    participant Router as GoRouter
+    
+    User->>Dashboard: tap logout menu
+    Dashboard->>Dialog: show confirmation
+    User->>Dialog: confirm logout
+    Dialog->>Notifier: call logout()
+    Notifier->>Service: call logout()
+    Service->>Service: clear SharedPreferences
+    Note over Service: 1 second delay
+    Service-->>Notifier: complete
+    Notifier->>Notifier: update state to false
+    Notifier-->>MainApp: notify listeners (state changed)
+    MainApp->>Router: authRefreshNotifier.onAuthStateChanged()
+    Router->>Router: re-evaluate redirect()
+    Router->>Router: read authNotifierProvider = false
+    Router->>Router: current location = /dashboard
+    Router->>Router: return /login
+    Router->>Dashboard: navigate to /login
 ```
 
 ## Persistence
