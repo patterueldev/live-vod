@@ -99,8 +99,8 @@ class _LiveTVScreenState extends State<LiveTVScreen> {
               length: 3,
               child: Column(
                 children: [
-                  TabBar(
-                    tabs: const [
+                  const TabBar(
+                    tabs: [
                       Tab(text: 'Recommendations'),
                       Tab(text: 'Live Chat'),
                       Tab(text: 'About'),
@@ -271,7 +271,7 @@ class _LiveTVScreenState extends State<LiveTVScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.blue,
                 ),

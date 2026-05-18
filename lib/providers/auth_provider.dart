@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/auth_service.dart';
 
-final authServiceProvider = Provider<AuthService>((ref) => MockAuthService());
+final authServiceProvider = Provider<AuthService>((ref) => FirebaseAuthService());
 
 class AuthNotifier extends StateNotifier<bool> {
   final AuthService _service;
@@ -13,14 +13,14 @@ class AuthNotifier extends StateNotifier<bool> {
     state = loggedIn;
   }
 
-  Future<bool> login(String username, String password) async {
-    final ok = await _service.login(username, password);
+  Future<bool> login(String email, String password) async {
+    final ok = await _service.login(email, password);
     state = ok;
     return ok;
   }
 
-  Future<bool> register(String username, String password, String name, String email) async {
-    final ok = await _service.register(username, password, name, email);
+  Future<bool> register(String email, String password, String name) async {
+    final ok = await _service.register(email, password, name);
     if (ok) state = true;
     return ok;
   }

@@ -12,30 +12,28 @@ class RegisterScreen extends ConsumerStatefulWidget {
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
   bool _obscurePassword = true;
+  String? _errorMessage;
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     _nameController.dispose();
-    _emailController.dispose();
     super.dispose();
   }
 
   Future<void> _register() async {
     if (_formKey.currentState?.validate() != true) return;
 
-    final username = _usernameController.text.trim();
+    final email = _emailController.text.trim();
     final password = _passwordController.text;
     final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
 
     final auth = ref.read(authNotifierProvider.notifier);
 
@@ -45,7 +43,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
 
-    final ok = await auth.register(username, password, name, email);
+    final ok = await auth.register(email, password, name);
 
     // close loading
     if (mounted) Navigator.of(context, rootNavigator: true).pop();
@@ -53,15 +51,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (ok) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Registered $username')),
+          SnackBar(content: Text('Account created for $email')),
         );
         // Navigate to dashboard explicitly after registration
         context.go('/dashboard');
       }
     } else {
       if (mounted) {
+        setState(() {
+          _errorMessage = 'Registration failed. Email may already be in use.';
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registration failed')),
+          SnackBar(content: Text(_errorMessage ?? 'Registration failed')),
         );
       }
     }
@@ -80,15 +81,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
-                  controller: _usernameController,
+                  controller: _emailController,
                   decoration: const InputDecoration(
-                    labelText: 'Username',
-                    hintText: 'Enter Username',
+                    labelText: 'Email',
+                    hintText: 'you@example.com',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter an email';
+                    }
+                    if (!value.contains('@')) {
+                      return 'Please enter a valid email';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12.0),
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Full Name',
+                    hintText: 'Your Name',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter a username';
+                      return 'Please enter your name';
                     }
                     return null;
                   },
@@ -127,34 +147,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12.0),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    hintText: 'Full Name',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Please enter your name';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12.0),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    hintText: 'you@example.com',
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Please enter your email';
-                    if (!value.contains('@')) return 'Please enter a valid email';
-                    return null;
-                  },
-                ),
                 const SizedBox(height: 20.0),
                 SizedBox(
                   width: double.infinity,
@@ -162,6 +154,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     onPressed: _register,
                     child: const Text('Register'),
                   ),
+                ),
+                const SizedBox(height: 12.0),
+                TextButton(
+                  onPressed: () => context.go('/login'),
+                  child: const Text('Already have an account? Login'),
                 ),
               ],
             ),
