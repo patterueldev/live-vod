@@ -6,6 +6,7 @@ import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/dashboard.dart';
 import '../providers/auth_provider.dart';
+import '../services/logger_service.dart';
 
 /// Listenable that notifies GoRouter when auth state changes
 class AuthRefreshNotifier extends ChangeNotifier {
@@ -26,7 +27,7 @@ class AppRouter {
         final isAuth = container.read(authNotifierProvider);
         final isSplash = state.location == '/';
         
-        print('DEBUG [Router] Redirect: location=${state.location}, isAuth=$isAuth');
+        log.d('[Router] Redirect: location=${state.location}, isAuth=$isAuth');
         
         // Allow splash to handle auth navigation
         if (isSplash) {
@@ -35,13 +36,13 @@ class AppRouter {
         
         // Redirect unauthenticated users away from protected routes
         if (!isAuth && state.location == '/dashboard') {
-          print('DEBUG [Router] Redirecting to /login (unauthenticated)');
+          log.i('[Router] Redirecting to /login (unauthenticated)');
           return '/login';
         }
         
         // Redirect authenticated users away from auth screens
         if (isAuth && (state.location == '/login' || state.location == '/register')) {
-          print('DEBUG [Router] Redirecting to /dashboard (already authenticated)');
+          log.i('[Router] Redirecting to /dashboard (already authenticated)');
           return '/dashboard';
         }
         

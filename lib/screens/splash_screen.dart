@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
+import '../services/logger_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -55,18 +56,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
         _hasNavigated = true;
         final isAuth = ref.read(authNotifierProvider);
         final targetRoute = isAuth ? '/dashboard' : '/login';
-        print('DEBUG [Splash] Auth completed. isAuth=$isAuth, targetRoute=$targetRoute');
+        log.d('[Splash] Auth completed. isAuth=$isAuth, targetRoute=$targetRoute');
         
         // Navigate after this frame
         SchedulerBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            print('DEBUG [Splash] Navigating to $targetRoute');
+            log.i('[Splash] Navigating to $targetRoute');
             context.go(targetRoute);
           }
         });
       } else if (next.hasError) {
         _hasNavigated = true;
-        print('DEBUG [Splash] Auth error: ${next.error}, navigating to /login');
+        log.e('[Splash] Auth error: ${next.error}, navigating to /login');
         SchedulerBinding.instance.addPostFrameCallback((_) {
           if (mounted) context.go('/login');
         });

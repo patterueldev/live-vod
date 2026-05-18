@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/app_router.dart';
 import 'config/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'services/logger_service.dart';
 
 void main() {
   runApp(const ProviderScope(child: MainApp()));
@@ -23,7 +24,7 @@ class MainApp extends ConsumerWidget {
     
     // Watch auth state changes and notify router
     ref.listen(authNotifierProvider, (previous, next) {
-      print('DEBUG [Main] Auth state changed from $previous to $next, notifying router');
+      log.d('[Main] Auth state changed from $previous to $next, notifying router');
       authRefreshNotifier.onAuthStateChanged();
     });
     
