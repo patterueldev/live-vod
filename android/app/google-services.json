@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "212760278503",
+    "project_id": "randomprojects-198e3",
+    "storage_bucket": "randomprojects-198e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212760278503:android:8bd895c66bf17023d6b942",
+        "android_client_info": {
+          "package_name": "com.example.live_vod"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbIgOdn5fWq-c1R4GMsCE7Ne1roRUhJjA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212760278503:android:c107d3f3c3e56834d6b942",
+        "android_client_info": {
+          "package_name": "dev.patteruel.SmartPocket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbIgOdn5fWq-c1R4GMsCE7Ne1roRUhJjA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212760278503:android:a62c1a5fd932d7d9d6b942",
+        "android_client_info": {
+          "package_name": "dev.patteruel.SomeDonationApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbIgOdn5fWq-c1R4GMsCE7Ne1roRUhJjA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
