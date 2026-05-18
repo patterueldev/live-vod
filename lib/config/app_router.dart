@@ -5,6 +5,7 @@ import '../screens/splash_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/dashboard.dart';
+import '../screens/livetv_screen.dart';
 import '../providers/auth_provider.dart';
 import '../services/logger_service.dart';
 
@@ -64,6 +65,17 @@ class AppRouter {
         GoRoute(
           path: '/dashboard',
           builder: (context, state) => const DashboardScreen(),
+        ),
+        GoRoute(
+          path: '/livetv',
+          builder: (context, state) {
+            final channelName = state.queryParameters['channel'] ?? 'Live Channel';
+            final liveUrl = state.queryParameters['url'] ?? '';
+            return LiveTVScreen(
+              channelName: channelName,
+              liveUrl: liveUrl,
+            );
+          },
         ),
       ],
     );

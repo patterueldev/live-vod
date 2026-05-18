@@ -6,7 +6,7 @@ final _mockChannels = [
   Channel(
     id: 'abc123',
     name: 'ABC-123',
-    liveUrl: 'https://stream.abc123.tv/live',
+    liveUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     clips: [
       Clip(
         id: 'abc-clip-1',
@@ -34,7 +34,7 @@ final _mockChannels = [
   Channel(
     id: 'gmp',
     name: 'GMP',
-    liveUrl: 'https://stream.gmp.tv/live',
+    liveUrl: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',
     clips: [
       Clip(
         id: 'gmp-clip-1',
@@ -55,7 +55,7 @@ final _mockChannels = [
   Channel(
     id: 'rpm',
     name: 'RPM',
-    liveUrl: 'https://stream.rpm.tv/live',
+    liveUrl: 'http://sample.vodobox.net/skate_phantom_flex_4k/skate_phantom_flex_4k.m3u8',
     clips: [
       Clip(
         id: 'rpm-clip-1',
@@ -76,7 +76,7 @@ final _mockChannels = [
   Channel(
     id: 'tv67',
     name: 'TV67',
-    liveUrl: 'https://stream.tv67.tv/live',
+    liveUrl: 'https://devimages.apple.com.edgekey.net/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8',
     clips: [
       Clip(
         id: 'tv67-clip-1',
@@ -97,7 +97,7 @@ final _mockChannels = [
   Channel(
     id: 'nat-discovery',
     name: 'National Discovery',
-    liveUrl: 'https://stream.natdiscovery.tv/live',
+    liveUrl: 'https://flipfit-cdn.akamaized.net/flip_hls/664ce52bd6fcda001911a88c-8f1c4d/video_h1.m3u8',
     clips: [
       Clip(
         id: 'natd-clip-1',
@@ -118,7 +118,7 @@ final _mockChannels = [
   Channel(
     id: 'nhn-world',
     name: 'NHN World',
-    liveUrl: 'https://stream.nhnworld.tv/live',
+    liveUrl: 'http://walterebert.com/playground/video/hls/sintel-trailer.m3u8',
     clips: [
       Clip(
         id: 'nhn-clip-1',
@@ -146,7 +146,7 @@ final _mockChannels = [
   Channel(
     id: 'geography',
     name: 'Geography Channel',
-    liveUrl: 'https://stream.geographychannel.tv/live',
+    liveUrl: 'https://flipfit-cdn.akamaized.net/flip_hls/663e5a1542cd740019b97dfa-ccf0e6/video_h1.m3u8',
     clips: [
       Clip(
         id: 'geo-clip-1',
@@ -167,7 +167,7 @@ final _mockChannels = [
   Channel(
     id: 'dismay',
     name: 'Dismay Channel',
-    liveUrl: 'https://stream.dismaychannel.tv/live',
+    liveUrl: 'https://d1gnaphp93fop2.cloudfront.net/videos/multiresolution/rendition_new10.m3u8',
     clips: [
       Clip(
         id: 'dis-clip-1',
@@ -195,7 +195,7 @@ final _mockChannels = [
   Channel(
     id: 'nick-legion',
     name: 'Nick Legion',
-    liveUrl: 'https://stream.nicklegion.tv/live',
+    liveUrl: 'http://playertest.longtailvideo.com/adaptive/wowzaid3/playlist.m3u8',
     clips: [
       Clip(
         id: 'nick-clip-1',
@@ -216,7 +216,7 @@ final _mockChannels = [
   Channel(
     id: 'anime-man',
     name: 'Anime Man',
-    liveUrl: 'https://stream.animeman.tv/live',
+    liveUrl: 'https://flipfit-cdn.akamaized.net/flip_hls/664d87dfe8e47500199ee49e-dbd56b/video_h1.m3u8',
     clips: [
       Clip(
         id: 'anime-clip-1',

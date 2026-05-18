@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../config/dashboard_constants.dart';
 import '../models/vod_models.dart';
 import '../providers/auth_provider.dart';
@@ -237,11 +238,8 @@ class _LiveItemCard extends StatelessWidget {
       ),
       child: GestureDetector(
         onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Playing Live: $channelName'),
-              duration: const Duration(seconds: 2),
-            ),
+          context.push(
+            '/livetv?channel=${Uri.encodeComponent(channelName)}&url=${Uri.encodeComponent(liveUrl)}',
           );
         },
         child: AspectRatio(

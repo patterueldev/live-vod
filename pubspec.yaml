@@ -39,6 +39,8 @@ dependencies:
   flutter_riverpod: ^2.3.6
   shared_preferences: ^2.2.0
   logger: ^2.0.0
+  video_player: ^2.8.0
+  chewie: ^1.8.0
 
 dev_dependencies:
   flutter_test:
