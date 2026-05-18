@@ -57,6 +57,6 @@ class _AppLogger {
 
   /// WTF level - worst, terrible failure
   void wtf(String message, [dynamic error, StackTrace? stackTrace]) {
-    _logger.wtf(message, error: error, stackTrace: stackTrace);
+    _logger.f(message, error: error, stackTrace: stackTrace);
   }
 }
