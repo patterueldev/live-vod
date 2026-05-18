@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs camera access for video calls.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app needs microphone access for audio calls.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app uses your local network to connect video calls between nearby devices.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

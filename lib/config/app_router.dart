@@ -6,6 +6,7 @@ import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/dashboard.dart';
 import '../screens/livetv_screen.dart';
+import '../screens/videochat_screen.dart';
 import '../providers/auth_provider.dart';
 import '../services/logger_service.dart';
 
@@ -74,6 +75,21 @@ class AppRouter {
             return LiveTVScreen(
               channelName: channelName,
               liveUrl: liveUrl,
+            );
+          },
+        ),
+        GoRoute(
+          path: '/video-chat',
+          builder: (context, state) {
+            final roomId = state.queryParameters['roomId'];
+            final peerId = state.queryParameters['peerId']; // Legacy support
+            final peerName = state.queryParameters['peerName'];
+            final serverUrl = state.queryParameters['serverUrl'];
+            return VideoChatScreen(
+              roomId: roomId,
+              peerId: peerId, // Falls back if roomId not provided
+              peerName: peerName,
+              serverUrl: serverUrl,
             );
           },
         ),

@@ -5,6 +5,20 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Flutter Run - iPhone 13 Pro Max",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "00008110-000A1CD93A8A401E"
+        },
+        {
+            "name": "Flutter: iPhone 16",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "00008140-000670E93CE3001C"
+        },
+        {
             "name": "Flutter: iPhone 17 Pro Simulator",
             "request": "launch",
             "type": "dart",

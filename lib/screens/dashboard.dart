@@ -19,7 +19,9 @@ class DashboardScreen extends ConsumerWidget {
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) async {
-              if (value == 'logout') {
+              if (value == 'video-chat') {
+                context.push('/video-chat');
+              } else if (value == 'logout') {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -43,6 +45,10 @@ class DashboardScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (context) => [
+              const PopupMenuItem<String>(
+                value: 'video-chat',
+                child: Text('Video Chat'),
+              ),
               const PopupMenuItem<String>(
                 value: 'logout',
                 child: Text('Logout'),

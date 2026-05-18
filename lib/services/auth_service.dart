@@ -32,7 +32,7 @@ class MockAuthService implements AuthService {
   @override
   Future<bool> isAuthenticated() async {
     // Simulate checking authentication status
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     final user = await _getAuthState();
     return user != null;
   }
